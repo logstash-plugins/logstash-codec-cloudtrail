@@ -2,6 +2,7 @@
 require "logstash/codecs/base"
 require "logstash/json"
 require "logstash/util/charset"
+require "resolv"
 
 # This is the base class for logstash codecs.
 class LogStash::Codecs::CloudTrail < LogStash::Codecs::Base
@@ -35,12 +36,17 @@ class LogStash::Codecs::CloudTrail < LogStash::Codecs::Base
   end # def decode
 
   # Workaround for https://github.com/logstash-plugins/logstash-codec-cloudtrail/issues/20
-  # API calls from support will fill the sourceIpAddress with a hostname string instead of an ip
-  # address.
+  # API calls from support will fill the sourceIPAddress with a hostname string instead of an ip
+  # address. CloudTrail documents the key as "sourceIPAddress"; "sourceIpAddress" is also checked
+  # for backward compatibility.
+  SOURCE_IP_ADDRESS_KEYS = ["sourceIPAddress", "sourceIpAddress"].freeze
+
   def substitute_invalid_ip_address(event)
-    source_ip_address = event["sourceIpAddress"]
-    if source_ip_address && source_ip_address !~ Resolv::IPv4::Regex && source_ip_address !~ Resolv::IPv6::Regex
-      event["sourceHost"] = event.delete("sourceIpAddress")
+    SOURCE_IP_ADDRESS_KEYS.each do |key|
+      source_ip_address = event[key]
+      if source_ip_address.is_a?(String) && source_ip_address !~ Resolv::IPv4::Regex && source_ip_address !~ Resolv::IPv6::Regex
+        event["sourceHost"] = event.delete(key)
+      end
     end
   end
 
