@@ -1,5 +1,5 @@
 ## 3.0.6
-  - [#27](https://github.com/logstash-plugins/logstash-codec-cloudtrail/issues/27) Fix `sourceIPAddress` handling: use the key spelling CloudTrail emits (keeping `sourceIpAddress` as a fallback) and require `resolv`, so non-IP values such as "AWS Internal" are moved to `sourceHost`
+  - [#30](https://github.com/logstash-plugins/logstash-codec-cloudtrail/pull/30) Fix `sourceIPAddress` handling: use the key spelling CloudTrail emits (keeping `sourceIpAddress` as a fallback) and require `resolv`, so non-IP values such as "AWS Internal" are moved to `sourceHost`
 
 ## 3.0.5
   - [#22](https://github.com/logstash-plugins/logstash-codec-cloudtrail/pull/22)Handle 'sourceIpAddress' fields with non-ip address content by moving them to 'sourceHost' field
